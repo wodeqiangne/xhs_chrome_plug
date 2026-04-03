@@ -1,0 +1,30 @@
+{
+  "name": "x-to-xhs-backend",
+  "version": "1.0.0",
+  "description": "Backend service for X to Xiaohongshu content transformation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "jest"
+  },
+  "keywords": [
+    "chrome-extension",
+    "xiaohongshu",
+    "twitter",
+    "content-transform"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.80.0",
+    "canvas": "^3.2.2",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "jest": "^30.3.0"
+  }
+}

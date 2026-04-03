@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>社交媒体 to 小红书</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      min-height: 300px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 18px;
+      color: white;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ccc;
+    }
+
+    .status-dot.connected {
+      background: #4ade80;
+    }
+
+    .status-dot.error {
+      background: #f87171;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .btn-publish {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+      color: white;
+    }
+
+    .btn-publish:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(238, 90, 90, 0.4);
+    }
+
+    .content-preview {
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px 0;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .content-preview.empty {
+      color: #9ca3af;
+      font-style: italic;
+    }
+
+    .error-msg {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      color: #666;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #e5e7eb;
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .manual-input {
+      width: 100%;
+      min-height: 80px;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 13px;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .manual-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .divider {
+      height: 1px;
+      background: #e5e7eb;
+      margin: 16px 0;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .paste-hint {
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: center;
+      padding: 8px;
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    .image-preview-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .image-preview-item {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #e5e7eb;
+    }
+
+    .image-preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-preview-item .remove-btn {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 20px;
+      text-align: center;
+    }
+
+    .image-preview-item .remove-btn:hover {
+      background: rgba(220, 38, 38, 0.8);
+    }
+
+    .platform-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .platform-badge.platform-x {
+      background: #1d9bf0;
+    }
+
+    .platform-badge.platform-weibo {
+      background: #ff8200;
+    }
+
+    .platform-badge.platform-unknown {
+      background: #9ca3af;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="header-row">
+      社交媒体 to 小红书
+      <span class="platform-badge platform-unknown" id="platformBadge">检测中...</span>
+    </h1>
+
+    <div class="card">
+      <div class="status">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Checking connection...</span>
+      </div>
+
+      <div id="extractSection">
+        <div class="section-title">Extracted Content</div>
+        <div class="content-preview empty" id="contentPreview">
+          Click "Extract" to fetch content from this page
+        </div>
+      </div>
+
+      <div id="manualSection">
+        <div class="divider"></div>
+        <div class="section-title">Or paste content manually</div>
+        <textarea class="manual-input" id="manualContent" placeholder="粘贴 X 或微博平台内容..."></textarea>
+      </div>
+
+      <div id="imageSection">
+        <div class="divider"></div>
+        <div class="section-title">Or paste screenshots (Ctrl/Cmd+V)</div>
+        <div class="paste-hint" id="pasteHint">Paste screenshot here</div>
+        <div class="image-preview-container" id="imagePreviewContainer"></div>
+      </div>
+
+      <div id="errorContainer" style="display: none;">
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+
+      <button class="btn btn-primary" id="extractBtn">Extract from Page</button>
+      <button class="btn btn-secondary" id="summarizeBtn" disabled>Summarize & Preview</button>
+    </div>
+
+    <div class="card" id="previewCard" style="display: none;">
+      <div class="section-title">小红书 Preview</div>
+      <div class="content-preview" id="xhsPreview"></div>
+      <button class="btn btn-publish" id="publishBtn">Publish to 小红书</button>
+    </div>
+
+    <div class="loading" id="loadingContainer" style="display: none;">
+      <div class="spinner"></div>
+      <span id="loadingText">Processing...</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
